@@ -23,14 +23,17 @@ Plataforma web de capacitación en criptografía aplicada, desarrollada para el 
 |---|---|
 | `index.html` | Interfaz, lógica de evaluación, auditoría, certificado y criptografía (Web Crypto). |
 | `contenido.js` | Lecciones, banco de preguntas, casos prácticos y referencias. |
+| `estudio.js` | Repaso, palabras clave y lecturas de referencia por lección (Biblioteca de estudio). |
 | `pruebas/algo_test.mjs` | Pruebas unitarias en Node.js de los algoritmos principales. |
 | `pruebas/e2e_plataforma.py` | Pruebas de extremo a extremo con Playwright y Chrome. |
+| `pruebas/e2e_nuevas_funciones.py` | Pruebas de práctica libre, gráfico de progreso, biblioteca y evaluación de pares. |
 
 ## Pruebas
 
 ```bash
 node pruebas/algo_test.mjs
 python3 pruebas/e2e_plataforma.py   # requiere Playwright y Google Chrome
+python3 pruebas/e2e_nuevas_funciones.py
 ```
 
 ## Privacidad y seguridad
