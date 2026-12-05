@@ -44,7 +44,11 @@ async def main():
         print("2 OK: consentimiento requerido y rechazo respetado")
 
         # 3. verificación del registro de auditoría
+        await pg.click("#instrBtn"); await pg.wait_for_timeout(200)
+        await pg.fill("#instrUser", "INSTRUCTOR"); await pg.fill("#instrPass", "instructor-2026")
+        await pg.click("#instrGo"); await pg.wait_for_timeout(400)
         await pg.click("#verifyAudit"); await pg.wait_for_timeout(500)
+        await pg.click("#instrModal [data-close='instrModal']"); await pg.wait_for_timeout(100)
         assert "Integridad verificada" in await pg.inner_text("#feedback")
         print("3 OK: cadena de auditoría íntegra")
 
