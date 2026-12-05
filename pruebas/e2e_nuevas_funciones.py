@@ -22,6 +22,7 @@ async def main():
         await pg.goto(URL)
         await pg.evaluate("() => localStorage.clear()")
         await pg.reload(); await pg.wait_for_timeout(500)
+        await pg.click("#goEst"); await pg.wait_for_timeout(200)
 
         # 1. gráfico de progreso presente con 8 barras
         n_barras = await pg.evaluate("() => document.querySelectorAll('#chart .bar-row').length")

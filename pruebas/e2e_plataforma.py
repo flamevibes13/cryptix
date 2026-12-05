@@ -1,5 +1,6 @@
 """Pruebas de extremo a extremo de la plataforma CRYPTIX (requiere Chrome y Playwright).
-Uso: python3 pruebas/e2e_plataforma.py  (desde la raíz del repositorio)
+Uso: CRYPTIX_INSTR_USER=... CRYPTIX_INSTR_PASS=... python3 pruebas/e2e_plataforma.py  (desde la raíz del repositorio)
+Las credenciales del instructor no se guardan en el repositorio.
 """
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -24,6 +25,7 @@ async def main():
         await pg.goto(URL)
         await pg.evaluate("() => localStorage.clear()")
         await pg.reload(); await pg.wait_for_timeout(500)
+        await pg.click("#goEst"); await pg.wait_for_timeout(200)
 
         # 1. registro y evaluación de la primera lección
         await pg.fill("#agent", "PRUEBA-01"); await pg.fill("#pass", "clave-segura-1")
@@ -44,12 +46,14 @@ async def main():
         print("2 OK: consentimiento requerido y rechazo respetado")
 
         # 3. verificación del registro de auditoría
-        await pg.click("#instrBtn"); await pg.wait_for_timeout(200)
-        await pg.fill("#instrUser", "INSTRUCTOR"); await pg.fill("#instrPass", "instructor-2026")
-        await pg.click("#instrGo"); await pg.wait_for_timeout(400)
+        await pg.click("#switchBtn"); await pg.wait_for_timeout(200)
+        await pg.fill("#insUser", os.environ.get("CRYPTIX_INSTR_USER", "")); await pg.fill("#insPass", os.environ.get("CRYPTIX_INSTR_PASS", ""))
+        await pg.click("#goIns"); await pg.wait_for_timeout(600)
         await pg.click("#verifyAudit"); await pg.wait_for_timeout(500)
-        await pg.click("#instrModal [data-close='instrModal']"); await pg.wait_for_timeout(100)
         assert "Integridad verificada" in await pg.inner_text("#feedback")
+        await pg.click("#instrModal [data-close='instrModal']"); await pg.wait_for_timeout(100)
+        await pg.click("#switchBtn"); await pg.wait_for_timeout(200)
+        await pg.click("#goEst"); await pg.wait_for_timeout(200)
         print("3 OK: cadena de auditoría íntegra")
 
         # 4. exportación del progreso
