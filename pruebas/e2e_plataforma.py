@@ -25,7 +25,7 @@ async def main():
         await pg.goto(URL)
         await pg.evaluate("() => localStorage.clear()")
         await pg.reload(); await pg.wait_for_timeout(500)
-        await pg.click("#goEst"); await pg.wait_for_timeout(200)
+        await pg.fill("#estNombre", "Prueba Estudiante"); await pg.click("#goEst"); await pg.wait_for_timeout(200)
 
         # 1. registro y evaluación de la primera lección
         await pg.fill("#agent", "PRUEBA-01"); await pg.fill("#pass", "clave-segura-1")
@@ -53,7 +53,7 @@ async def main():
         assert "Integridad verificada" in await pg.inner_text("#feedback")
         await pg.click("#instrModal [data-close='instrModal']"); await pg.wait_for_timeout(100)
         await pg.click("#switchBtn"); await pg.wait_for_timeout(200)
-        await pg.click("#goEst"); await pg.wait_for_timeout(200)
+        await pg.fill("#estNombre", "Prueba Estudiante"); await pg.click("#goEst"); await pg.wait_for_timeout(200)
         print("3 OK: cadena de auditoría íntegra")
 
         # 4. exportación del progreso
