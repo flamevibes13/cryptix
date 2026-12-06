@@ -49,7 +49,7 @@ td.h{font-family:var(--mono);color:var(--muted)}tr:hover td{background:#170e2e}
 
 <section id="gate" class="gate" aria-labelledby="gT">
 <div class="logo" aria-hidden="true">A</div><h1 id="gT">Consola del auditor</h1>
-<p style="color:var(--muted);font-size:13px">Acceso restringido. Use la cuenta de instructor para revisar la integridad del registro de auditoría de CRYPTIX.</p>
+<p style="color:var(--muted);font-size:13px">Acceso restringido al rol de auditoría. Esta cuenta es independiente de las de estudiante e instructor (separación de funciones, ISO/IEC 27001 A.5.3).</p>
 <label for="u">Usuario</label><input id="u" autocomplete="username"><label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password">
 <button class="b" id="go" style="width:100%;margin-top:16px">Ingresar</button><div id="gMsg" class="out hide" role="status"></div>
 <p style="margin-top:18px"><a class="link" href="index.html">← Volver a la plataforma</a></p>
@@ -90,7 +90,7 @@ td.h{font-family:var(--mono);color:var(--muted)}tr:hover td{background:#170e2e}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LV={ok:{n:"Éxito",c:"#2de2a0"},info:{n:"Información",c:"#5ab8ff"},warn:{n:"Advertencia",c:"#ffc857"},fail:{n:"Fallo",c:"#ff5d73"}};
-const USER="INSTRUCTOR01",HASH="94a86915c44e1828fe0ccbc4a8f2036b1097a04e6ac6f38ea1e91c2cef018f52",SALT="cryptix-instructor-v1";
+const USER="AUDITOR01",HASH="2715106e59515fe5cd74345fb00b52882052beb5e29a62d7d40b49a91490c316",SALT="cryptix-auditor-v1";
 let sources={local:{name:"Este navegador",log:JSON.parse(localStorage.getItem("cryptix_audit")||"[]")}},cur="local",view=[],tampered=null,broken=null,lvOn=new Set(Object.keys(LV));
 async function sha(t){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function pbk(p){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(SALT),iterations:120000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}

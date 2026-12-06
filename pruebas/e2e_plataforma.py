@@ -1,6 +1,6 @@
 """Pruebas de extremo a extremo de la plataforma CRYPTIX (requiere Chrome y Playwright).
 Uso: CRYPTIX_INSTR_USER=... CRYPTIX_INSTR_PASS=... python3 pruebas/e2e_plataforma.py  (desde la raíz del repositorio)
-Las credenciales del instructor no se guardan en el repositorio.
+Las credenciales del instructor (CRYPTIX_INSTR_*) y del auditor (CRYPTIX_AUD_*) no se guardan en el repositorio.
 """
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -52,7 +52,7 @@ async def main():
         # 3. verificación del registro de auditoría en la consola del auditor
         aud = pg
         await aud.goto(URL.replace("index.html", "auditor.html"))
-        await aud.fill("#u", os.environ.get("CRYPTIX_INSTR_USER", "")); await aud.fill("#p", os.environ.get("CRYPTIX_INSTR_PASS", ""))
+        await aud.fill("#u", os.environ.get("CRYPTIX_AUD_USER", "")); await aud.fill("#p", os.environ.get("CRYPTIX_AUD_PASS", ""))
         await aud.click("#go"); await aud.wait_for_timeout(1200)
         assert "Cadena íntegra" in await aud.inner_text("#pillT"), await aud.inner_text("#pillT")
         await aud.select_option("#tN", "0"); await aud.click("#tGo"); await aud.wait_for_timeout(600)

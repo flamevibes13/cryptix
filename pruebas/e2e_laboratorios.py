@@ -91,6 +91,27 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(300)
         assert await pg.evaluate("() => S.labs.ransom.best") == 100
         print("8 OK: progreso de laboratorios persistente")
+        # Tareas y certificados (rol instructor)
+        assert not await pg.is_visible("#verifyCertBtn") and not await pg.is_visible("#instrBtn")
+        await pg.evaluate("() => { sessionStorage.setItem('cryptix_instr_ok','1'); document.body.classList.add('instr'); openInstr(); }")
+        await pg.wait_for_timeout(200)
+        await pg.fill("#tkT", "Aprobar la lección 7"); await pg.select_option("#tkR", "L6"); await pg.fill("#tkD", "2026-12-20")
+        await pg.click("#tkAdd")
+        await pg.fill("#tkT", "Hacer el simulacro"); await pg.select_option("#tkR", "phish"); await pg.click("#tkAdd")
+        assert await pg.evaluate("() => getTasks().length") == 2
+        await pg.evaluate("() => { S.done=[0,1,2,3,4,5,6,7]; [0,1,2,3,4,5,6,7].forEach(i=>S.scores[i]={best:90,last:90,attempts:1}); persist(); }")
+        await pg.evaluate("() => openCert()"); await pg.wait_for_timeout(500)
+        code = await pg.evaluate("() => S.cert.code")
+        await pg.evaluate("() => closeModal('certModal')")
+        await pg.fill("#insCert", code); await pg.click("#insCertGo")
+        assert "Certificado válido" in await pg.inner_text("#insCertOut")
+        await pg.fill("#insCert", "0000000000000000"); await pg.click("#insCertGo")
+        assert "no coincide" in await pg.inner_text("#insCertOut")
+        await pg.evaluate("() => { sessionStorage.removeItem('cryptix_instr_ok'); document.body.classList.remove('instr'); closeModal('instrModal'); renderHero(); }")
+        texto = await pg.inner_text("#hero")
+        assert "MIS TAREAS" in texto.upper() and "COMPLETADA" in texto.upper(), texto
+        print("9 OK: tareas asignadas visibles al estudiante y certificado validado por el instructor")
+
         assert not errores, errores
         print("TODAS LAS PRUEBAS DE LABORATORIOS PASARON")
         await b.close()
