@@ -26,6 +26,7 @@ Plataforma web de capacitación en criptografía aplicada, desarrollada para el 
 | `estudio.js` | Repaso, palabras clave y lecturas de referencia por lección (Biblioteca de estudio). |
 | `pruebas/algo_test.mjs` | Pruebas unitarias en Node.js de los algoritmos principales. |
 | `pruebas/e2e_plataforma.py` | Pruebas de extremo a extremo con Playwright y Chrome. |
+| `pruebas/e2e_demo_archivos.py` | Prueba la demostración con un archivo en las ocho lecciones. |
 | `pruebas/e2e_nuevas_funciones.py` | Pruebas de práctica libre, gráfico de progreso, biblioteca y evaluación de pares. |
 
 ## Pruebas
