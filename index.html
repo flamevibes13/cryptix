@@ -13,7 +13,10 @@ body{margin:0;background:#000;color:var(--ink);font-family:"Segoe UI",system-ui,
 .top{background:#0b0d10;border-bottom:1px solid var(--line);color:#fff;padding:14px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{font-size:20px;font-weight:700;letter-spacing:.5px}.brand small{display:block;font-size:12px;font-weight:400;opacity:.9;letter-spacing:0}
 .userbox{font-size:13px;text-align:right}.userbox b{font-weight:600}
-.nav{background:#0b0d10;border-bottom:1px solid var(--line);padding:8px clamp(16px,4vw,48px);display:flex;gap:6px;flex-wrap:wrap}
+.nav{background:#0b0d10;border-bottom:1px solid var(--line);padding:10px clamp(16px,4vw,48px);display:grid;gap:8px}
+.navgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.navlabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:104px}
+.nav .btn{margin:0;border-radius:6px}
 .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 56px}
 .notice{background:var(--infobg);border:1px solid #1d3a57;color:var(--info);padding:10px 14px;border-radius:4px;font-size:13px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:320px 1fr;gap:18px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:18px}
@@ -74,18 +77,26 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px
 <div id="inicio" role="dialog" aria-modal="true" aria-labelledby="inicioT"><div class="wrap" style="max-width:860px;padding-top:56px"><div class="brand" id="inicioT" style="font-size:30px">CRYPTIX<small>Plataforma de capacitación en ciberseguridad · Criptografía aplicada</small></div><p style="margin:18px 0 6px;color:#c5cdd6">CRYPTIX es una plataforma de capacitación en criptografía aplicada a la ciberseguridad. Tiene ocho lecciones con práctica guiada y evaluación. Cada acción queda registrada en una auditoría verificable.</p><p class="small" style="margin:6px 0">Elija su perfil para continuar.</p><div class="grid2" style="margin-top:12px"><section class="panel" aria-labelledby="estTitle"><h3 class="panel-title" id="estTitle">Estudiante</h3><p class="small">Ingrese su nombre para registrar la sesión en la auditoría. Luego, en la lección 1, ingrese con su identificador y contraseña, o cree una cuenta nueva.</p><label for="estNombre">Nombre completo</label><input id="estNombre" autocomplete="name"><div class="feedback" id="estMsg" aria-live="polite"></div><button class="btn" id="goEst">Ingresar como estudiante</button></section><section class="panel" aria-labelledby="insTitle"><h3 class="panel-title" id="insTitle">Instructor</h3><label for="insUser">Usuario</label><input id="insUser" autocomplete="username"><label for="insPass">Contraseña</label><input id="insPass" type="password" autocomplete="current-password"><button class="btn" id="goIns">Ingresar como instructor</button><div class="feedback" id="insMsg" aria-live="polite"></div></section></div></div></div>
 <header class="top"><div class="brand">CRYPTIX<small>Plataforma de capacitación en ciberseguridad · Módulo: <span id="modName">Criptografía aplicada</span></small></div><div class="userbox">Participante: <b id="playerLabel">Invitado</b><br><span class="small" style="color:#e3ecf6">Versión 2.2</span><span class="small" id="deadline" style="color:#e3ecf6;display:block"></span></div></header>
 <nav class="nav" aria-label="Herramientas">
-<button class="btn secondary small-btn" id="switchBtn">Cambiar perfil</button>
+<div class="navgroup"><span class="navlabel">Curso</span>
 <button class="btn secondary small-btn" id="docBtn">Documentación del curso</button>
 <button class="btn secondary small-btn" id="glossBtn">Glosario</button>
 <button class="btn secondary small-btn" id="estudioBtn">Biblioteca de estudio</button>
 <button class="btn secondary small-btn" id="peerBtn">Evaluación de pares</button>
+</div>
+<div class="navgroup"><span class="navlabel">Certificación</span>
 <button class="btn secondary small-btn" id="certBtn">Certificado de finalización</button>
 <button class="btn secondary small-btn" id="verifyCertBtn">Verificar certificado</button>
-<button class="btn secondary small-btn" id="instrBtn">Panel del instructor</button>
+</div>
+<div class="navgroup"><span class="navlabel">Datos</span>
 <button class="btn secondary small-btn" id="progExportBtn">Exportar mi progreso</button>
 <button class="btn secondary small-btn" id="exportBtn">Exportar registro de auditoría</button>
-<button class="btn secondary small-btn" id="termsBtn">Términos y privacidad</button>
 <button class="btn secondary small-btn" id="resetBtn">Reiniciar participación</button>
+</div>
+<div class="navgroup"><span class="navlabel">Sesión</span>
+<button class="btn secondary small-btn" id="switchBtn">Cambiar perfil</button>
+<button class="btn secondary small-btn" id="instrBtn">Panel del instructor</button>
+<button class="btn secondary small-btn" id="termsBtn">Términos y privacidad</button>
+</div>
 </nav>
 <div class="wrap">
 <div class="notice"><b>Entorno de práctica.</b> No ingrese contraseñas reales de otros servicios ni datos personales de terceros. Los datos permanecen en este navegador y no se envían a servidores.</div>
