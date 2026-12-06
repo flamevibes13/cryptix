@@ -35,6 +35,7 @@ body{margin:0;background:#000;color:var(--ink);font-family:"Segoe UI",system-ui,
 .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 0}
 .section{margin-top:16px;border:1px solid var(--line);border-radius:5px;padding:16px;background:#07090b}
 .section h3{font-size:13px;color:var(--navy);margin:0 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.mission-grid .section{margin-top:0}.norm-label{font-size:12px;color:var(--muted);margin-top:12px}.norm-tags{margin-top:6px}@media(max-width:760px){.mission-grid{grid-template-columns:1fr}}
 .section p,.section li{font-size:13px;color:#c5cdd6;line-height:1.6}.section ul,.section ol{margin:6px 0 0 18px;padding:0}
 .case{border-left:4px solid var(--navy2);background:#081220}
 label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin:12px 0 5px}
@@ -199,7 +200,7 @@ function finishQuiz(){const i=Q.i,m=missions[i];if(Q.practice){const c=Q.firsts.
  if(passed){const pb=document.createElement("button");pb.className="btn secondary";pb.textContent="Práctica libre (no cuenta)";pb.onclick=()=>startQuiz(i,true);rb.appendChild(pb)}
  renderLevels();quizOpen=false;}
 function base(i){let m=missions[i];const st=statusOf(i);$("lessonHead").innerHTML=`<div class="head"><div><div class="kicker">Lección ${String(i+1).padStart(2,"0")} · ${esc(m.code)}</div><h2>${esc(m.title)}</h2><div class="meta"><span>Nivel: ${esc(m.level)}</span><span>Duración estimada: ${esc(m.dur)}</span><span>Banco de preguntas: ${m.quiz.length}</span></div></div><div class="badge ${st.c}">${st.t}</div></div>`;
- $("missionBody").innerHTML=`<div class="section"><h3>Objetivos de aprendizaje</h3><ul>${m.obj.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></div><div class="section"><h3>Contenido</h3><p>${esc(m.desc)}</p><p>${esc(m.learn)}</p><div>${m.norm.map(n=>`<span class="badge" style="margin:3px 4px 3px 0">${esc(n)}</span>`).join("")}</div></div><div class="section case"><h3>Caso práctico</h3><p>${esc(m.caso)}</p></div><div class="section"><h3>Práctica guiada</h3><div id="practice"></div></div><div id="quizSlot"></div><div class="section"><h3>Referencias</h3><ul>${m.refs.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`;
+ $("missionBody").innerHTML=`<div class="mission-grid"><div class="section"><h3>Objetivos de aprendizaje</h3><ul>${m.obj.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></div><div class="section"><h3>Contenido</h3><p>${esc(m.desc)}</p><p>${esc(m.learn)}</p><div class="norm-label">Normativa aplicable</div><div class="norm-tags">${m.norm.map(n=>`<span class="badge" style="margin:3px 4px 3px 0">${esc(n)}</span>`).join("")}</div></div></div><div class="section case"><h3>Caso práctico</h3><p>${esc(m.caso)}</p></div><div class="section"><h3>Práctica guiada</h3><div id="practice"></div></div><div id="quizSlot"></div><div class="section"><h3>Referencias</h3><ul>${m.refs.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`;
  msg("Complete la práctica guiada para habilitar la evaluación.");}
 function canOpen(i){return i===0||S.done.includes(i-1)||sessionStorage.getItem("cryptix_instr_ok")==="1"}
 function showMission(i){if(!canOpen(i))return;current=i;quizOpen=false;Q=null;base(i);let b=$("practice");
