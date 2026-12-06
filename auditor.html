@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CRYPTIX · Consola del auditor</title>
+<style>
+:root{--bg:#07040f;--panel:#110a22;--panel2:#170e2e;--line:#2b1d4d;--ink:#ece8ff;--muted:#9d93c4;--teal:#2de2c4;--pink:#ff4fa3;--violet:#a77bff;--ok:#2de2a0;--warn:#ffc857;--bad:#ff5d73;--info:#5ab8ff;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;min-height:100vh;
+background-image:linear-gradient(#a77bff0d 1px,transparent 1px),linear-gradient(90deg,#a77bff0d 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:linear-gradient(90deg,#1a0d33,#07040f 70%)}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--violet));font-weight:900;font-size:20px;color:#fff;box-shadow:0 0 24px #ff4fa366}
+.ttl b{display:block;font-size:18px;letter-spacing:.5px}.ttl span{font-size:12px;color:var(--muted)}
+.pill{margin-left:auto;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid;display:flex;gap:8px;align-items:center}
+.pill.ok{color:var(--ok);border-color:#1f6b55;background:#0b2a22}.pill.bad{color:var(--bad);border-color:#7a2433;background:#2a0b12}.pill.idle{color:var(--muted);border-color:var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.35}}
+.link{color:var(--teal);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:22px clamp(14px,3vw,28px) 60px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:auto -20px -30px auto;width:90px;height:90px;border-radius:50%;background:var(--c,#a77bff);opacity:.12}
+.kpi b{display:block;font-size:26px;font-family:var(--mono)}.kpi span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 4px;font-size:15px;letter-spacing:.4px;color:var(--violet);text-transform:uppercase}.card p.s{margin:0 0 12px;color:var(--muted);font-size:12px}
+.chain{display:flex;gap:0;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x mandatory}
+.blk{flex:0 0 150px;scroll-snap-align:start;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:10px;font-family:var(--mono);font-size:11px;text-align:left;color:var(--ink);position:relative}
+.blk:hover,.blk.sel{border-color:var(--teal);box-shadow:0 0 18px #2de2c433}.blk.broken{border-color:var(--bad);background:#2a0b12}
+.blk .n{font-size:13px;font-weight:700;color:var(--c)}.blk .h{color:var(--muted);word-break:break-all;margin-top:4px}
+.arrow{flex:0 0 26px;display:grid;place-items:center;color:var(--violet);font-size:16px}
+.arrow.broken{color:var(--bad)}
+.detail{font-family:var(--mono);font-size:12px;background:#0a0618;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;color:#cfc8f5;min-height:60px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:12px}.chip.on{color:#07040f;background:var(--c,var(--teal));border-color:transparent;font-weight:700}
+input,select{background:#0a0618;border:1px solid var(--line);color:var(--ink);padding:8px 10px;border-radius:8px;font:inherit;font-size:13px}input{flex:1;min-width:160px}
+.tbl{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{position:sticky;top:0;background:#1a0d33;color:var(--violet);text-align:left;padding:8px}td{padding:7px 8px;border-top:1px solid #1d1338;vertical-align:top}
+td.h{font-family:var(--mono);color:var(--muted)}tr:hover td{background:#170e2e}
+.lv{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#07040f}
+.b{border:0;border-radius:10px;padding:10px 14px;font-weight:700;color:#07040f;background:linear-gradient(135deg,var(--teal),#5ab8ff);margin:8px 8px 0 0}
+.b.alt{background:transparent;color:var(--teal);border:1px solid var(--line)}.b.pink{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+.bars div{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin:6px 0;color:var(--muted)}.track{height:10px;background:#1d1338;border-radius:10px;overflow:hidden}.fill{height:100%;border-radius:10px;transition:width .6s}
+.out{margin-top:10px;padding:12px;border-radius:10px;font-size:13px;border-left:4px solid var(--violet);background:#170e2e}.out.ok{border-color:var(--ok)}.out.bad{border-color:var(--bad)}
+.gate{max-width:420px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 0 60px #a77bff22}
+.gate h1{margin:10px 0 4px;font-size:22px}.gate label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}.gate input{width:100%}
+.hide{display:none!important}.spark{width:100%;height:70px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section id="gate" class="gate" aria-labelledby="gT">
+<div class="logo" aria-hidden="true">A</div><h1 id="gT">Consola del auditor</h1>
+<p style="color:var(--muted);font-size:13px">Acceso restringido. Use la cuenta de instructor para revisar la integridad del registro de auditoría de CRYPTIX.</p>
+<label for="u">Usuario</label><input id="u" autocomplete="username"><label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password">
+<button class="b" id="go" style="width:100%;margin-top:16px">Ingresar</button><div id="gMsg" class="out hide" role="status"></div>
+<p style="margin-top:18px"><a class="link" href="index.html">← Volver a la plataforma</a></p>
+</section>
+
+<div id="app" class="hide">
+<header class="top"><div class="logo" aria-hidden="true">A</div><div class="ttl"><b>CRYPTIX · Consola del auditor</b><span>Verificación independiente del registro de auditoría encadenado con SHA-256</span></div>
+<div class="pill idle" id="pill" role="status"><span class="dot"></span><span id="pillT">Verificando…</span></div>
+<a class="link" href="index.html">Plataforma</a><button class="link" id="out" style="background:none">Salir</button></header>
+<main class="wrap">
+<div class="filters" style="margin-bottom:14px"><span style="color:var(--muted);font-size:12px">Fuente de datos:</span><select id="src" aria-label="Fuente de datos"><option value="local">Este navegador</option></select><label class="b alt" style="margin:0;cursor:pointer">Cargar progreso de participantes (.json)<input type="file" id="files" accept=".json,application/json" multiple class="hide"></label></div>
+<div class="kpis">
+<div class="kpi" style="--c:#a77bff"><b id="kT">0</b><span>Eventos</span></div>
+<div class="kpi" style="--c:#2de2a0"><b id="kO">0</b><span>Éxitos</span></div>
+<div class="kpi" style="--c:#5ab8ff"><b id="kI">0</b><span>Información</span></div>
+<div class="kpi" style="--c:#ffc857"><b id="kW">0</b><span>Advertencias</span></div>
+<div class="kpi" style="--c:#ff5d73"><b id="kF">0</b><span>Fallos</span></div>
+<div class="kpi" style="--c:#ff4fa3"><b id="kD">0</b><span>Accesos denegados</span></div>
+</div>
+
+<section class="card" style="margin-top:16px"><h2>Cadena de bloques del registro</h2><p class="s">Cada bloque guarda el hash SHA-256 de (hash anterior | número | nivel | texto). Si un bloque cambia, todos los siguientes dejan de coincidir. Seleccione un bloque para ver su cálculo.</p>
+<div class="chain" id="chain"></div><div class="detail" id="detail">Seleccione un bloque.</div></section>
+
+<div class="grid">
+<section class="card"><h2>Línea de tiempo</h2><p class="s">Filtre por nivel o busque texto.</p>
+<div class="filters" id="lvF"></div><div class="filters"><input id="q" placeholder="Buscar en los eventos…" aria-label="Buscar"><select id="ord" aria-label="Orden"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></div>
+<div class="tbl"><table><thead><tr><th>#</th><th>Fecha</th><th>Nivel</th><th>Evento</th><th>Hash</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<div>
+<section class="card"><h2>Distribución</h2><div class="bars" id="bars"></div><svg class="spark" id="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Eventos acumulados"></svg></section>
+<section class="card" style="margin-top:16px"><h2>Laboratorio de manipulación</h2><p class="s">Altere una copia del registro (el original no cambia) y compruebe cómo la verificación detecta el cambio.</p>
+<label style="font-size:12px;color:var(--muted)" for="tN">Evento a alterar</label><select id="tN" style="width:100%;margin:6px 0"></select>
+<input id="tT" style="width:100%" placeholder="Texto alterado" aria-label="Texto alterado"><button class="b pink" id="tGo">Alterar copia y verificar</button><button class="b alt" id="tReset">Restaurar</button><div id="tOut" class="out hide" role="status"></div></section>
+<section class="card" style="margin-top:16px"><h2>Informe</h2><p class="s">Genera un informe de auditoría con los hallazgos de la fuente seleccionada.</p><button class="b" id="verify">Verificar ahora</button><button class="b alt" id="rep">Descargar informe</button><div id="vOut" class="out hide" role="status"></div></section>
+</div></div>
+</main></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LV={ok:{n:"Éxito",c:"#2de2a0"},info:{n:"Información",c:"#5ab8ff"},warn:{n:"Advertencia",c:"#ffc857"},fail:{n:"Fallo",c:"#ff5d73"}};
+const USER="INSTRUCTOR01",HASH="94a86915c44e1828fe0ccbc4a8f2036b1097a04e6ac6f38ea1e91c2cef018f52",SALT="cryptix-instructor-v1";
+let sources={local:{name:"Este navegador",log:JSON.parse(localStorage.getItem("cryptix_audit")||"[]")}},cur="local",view=[],tampered=null,broken=null,lvOn=new Set(Object.keys(LV));
+async function sha(t){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function pbk(p){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(SALT),iterations:120000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function chain(entries){let prev="GENESIS";for(const e of entries){const h=await sha(prev+"|"+e.n+"|"+e.level+"|"+e.text);if(h!==e.hash)return{ok:false,bad:e.n};prev=e.hash}return{ok:true}}
+function data(){return tampered||sources[cur].log}
+
+async function login(){const u=$("u").value.trim().toUpperCase(),p=$("p").value,m=$("gMsg");m.classList.remove("hide");if(u!==USER||(await pbk(p))!==HASH){m.className="out bad";m.textContent="Usuario o contraseña incorrectos.";return}sessionStorage.setItem("cryptix_auditor","1");open_()}
+function open_(){$("gate").classList.add("hide");$("app").classList.remove("hide");renderAll()}
+
+async function renderAll(){const L=data();const r=await chain(L);broken=r.ok?null:r.bad;
+const pill=$("pill");pill.className="pill "+(L.length?(r.ok?"ok":"bad"):"idle");$("pillT").textContent=L.length?(r.ok?`Cadena íntegra · ${L.length} eventos`:`Alteración detectada en #${r.bad}`):"Sin eventos";
+const cnt=k=>L.filter(e=>e.level===k).length;$("kT").textContent=L.length;$("kO").textContent=cnt("ok");$("kI").textContent=cnt("info");$("kW").textContent=cnt("warn");$("kF").textContent=cnt("fail");$("kD").textContent=L.filter(e=>/denegad/i.test(e.text)).length;
+$("chain").innerHTML=L.length?L.map((e,i)=>{const bad=broken!==null&&e.n>=broken;return `${i?`<span class="arrow ${bad?"broken":""}" aria-hidden="true">${bad?"✕":"→"}</span>`:""}<button class="blk ${bad?"broken":""}" data-i="${i}" style="--c:${LV[e.level]?.c||"#a77bff"}"><div class="n">#${String(e.n).padStart(3,"0")}</div><div>${esc(LV[e.level]?.n||e.level)}</div><div class="h">${e.hash.slice(0,16)}…</div></button>`}).join(""):'<p class="s">No hay eventos en esta fuente.</p>';
+document.querySelectorAll(".blk").forEach(b=>b.onclick=()=>detail(+b.dataset.i));
+$("bars").innerHTML=Object.entries(LV).map(([k,v])=>{const n=cnt(k),w=L.length?Math.round(100*n/L.length):0;return `<div><span>${v.n}</span><span class="track"><span class="fill" style="display:block;width:${w}%;background:${v.c}"></span></span><span>${n}</span></div>`}).join("");
+const pts=L.map((e,i)=>`${L.length>1?i/(L.length-1)*300:0},${70-((i+1)/Math.max(1,L.length))*64}`).join(" ");$("spark").innerHTML=L.length?`<polyline points="0,70 ${pts} 300,70" fill="#a77bff22" stroke="none"/><polyline points="${pts}" fill="none" stroke="#2de2c4" stroke-width="2"/>`:"";
+$("tN").innerHTML=L.map((e,i)=>`<option value="${i}">#${String(e.n).padStart(3,"0")} · ${esc(e.text.slice(0,50))}</option>`).join("");
+renderRows()}
+async function detail(i){const L=data(),e=L[i],prev=i?L[i-1].hash:"GENESIS";const calc=await sha(prev+"|"+e.n+"|"+e.level+"|"+e.text);document.querySelectorAll(".blk").forEach(b=>b.classList.toggle("sel",+b.dataset.i===i));
+$("detail").textContent=`Evento #${e.n} · ${e.time}\nNivel: ${e.level}\nTexto: ${e.text}\n\nHash anterior:  ${prev}\nEntrada:        ${prev.slice(0,12)}…|${e.n}|${e.level}|${e.text}\nHash guardado:  ${e.hash}\nHash calculado: ${calc}\n\nResultado: ${calc===e.hash?"COINCIDE ✓":"NO COINCIDE ✕ (el bloque fue alterado o un bloque anterior cambió)"}`}
+function renderRows(){const q=$("q").value.toLowerCase();let L=data().filter(e=>lvOn.has(e.level)&&(!q||e.text.toLowerCase().includes(q)));if($("ord").value==="desc")L=L.slice().reverse();
+$("rows").innerHTML=L.length?L.map(e=>`<tr><td>${e.n}</td><td>${esc(e.time)}</td><td><span class="lv" style="background:${LV[e.level]?.c}">${esc(LV[e.level]?.n||e.level)}</span></td><td>${esc(e.text)}</td><td class="h">${e.hash.slice(0,10)}…</td></tr>`).join(""):'<tr><td colspan="5" style="color:var(--muted)">Sin resultados.</td></tr>'}
+function renderLvFilters(){$("lvF").innerHTML=Object.entries(LV).map(([k,v])=>`<button class="chip ${lvOn.has(k)?"on":""}" data-k="${k}" style="--c:${v.c}">${v.n}</button>`).join("");document.querySelectorAll("#lvF .chip").forEach(b=>b.onclick=()=>{lvOn.has(b.dataset.k)?lvOn.delete(b.dataset.k):lvOn.add(b.dataset.k);renderLvFilters();renderRows()})}
+
+$("go").onclick=login;$("p").onkeydown=e=>{if(e.key==="Enter")login()};
+$("out").onclick=()=>{sessionStorage.removeItem("cryptix_auditor");location.reload()};
+$("q").oninput=renderRows;$("ord").onchange=renderRows;
+$("src").onchange=()=>{cur=$("src").value;tampered=null;$("tOut").classList.add("hide");renderAll()};
+$("files").onchange=async e=>{for(const f of e.target.files){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.audit))throw 0;const id="f"+Object.keys(sources).length;sources[id]={name:(d.agent||f.name),log:d.audit};$("src").insertAdjacentHTML("beforeend",`<option value="${id}">${esc(d.agent||f.name)}</option>`)}catch(_){alertOut("vOut",false,`El archivo ${f.name} no es un progreso válido de CRYPTIX.`)}}e.target.value=""};
+function alertOut(id,ok,t){const o=$(id);o.className="out "+(ok?"ok":"bad");o.textContent=t}
+$("tGo").onclick=async()=>{const L=sources[cur].log;if(!L.length)return;const i=+$("tN").value;const copy=JSON.parse(JSON.stringify(L));copy[i].text=$("tT").value||copy[i].text+" (alterado)";tampered=copy;await renderAll();alertOut("tOut",false,`Copia alterada en el evento #${copy[i].n}. La verificación falla desde ese bloque: su hash ya no coincide con el calculado y la cadena se rompe hacia adelante. El registro original sigue intacto.`);detail(i)};
+$("tReset").onclick=async()=>{tampered=null;$("tOut").classList.add("hide");await renderAll()};
+$("verify").onclick=async()=>{const r=await chain(data());alertOut("vOut",r.ok,r.ok?`Verificación correcta: ${data().length} eventos sin alteraciones.`:`Alteración detectada a partir del evento #${r.bad}.`)};
+$("rep").onclick=async()=>{const L=data(),r=await chain(L);const lines=["CRYPTIX · Informe de auditoría","Fuente: "+(tampered?"Copia alterada (laboratorio)":sources[cur].name),"Generado: "+new Date().toLocaleString("es-CR"),"Resultado: "+(r.ok?"Cadena íntegra":"Alteración desde el evento #"+r.bad),"",...Object.entries(LV).map(([k,v])=>`${v.n}: ${L.filter(e=>e.level===k).length}`),"Accesos denegados: "+L.filter(e=>/denegad/i.test(e.text)).length,"","Eventos:",...L.map(e=>`#${String(e.n).padStart(3,"0")} | ${e.time} | ${e.level} | ${e.text} | ${e.hash}`)];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));a.download="cryptix-informe-auditor.txt";document.body.appendChild(a);a.click();a.remove()};
+renderLvFilters();if(sessionStorage.getItem("cryptix_auditor")==="1")open_();
+</script></body></html>

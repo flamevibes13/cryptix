@@ -23,9 +23,12 @@ Plataforma web de capacitación en criptografía aplicada, desarrollada para el 
 |---|---|
 | `index.html` | Interfaz, lógica de evaluación, auditoría, certificado y criptografía (Web Crypto). |
 | `contenido.js` | Lecciones, banco de preguntas, casos prácticos y referencias. |
+| `laboratorios.js` | Laboratorios de Costa Rica (capacitación y simulacro de phishing, ransomware 2022, madurez, rutas por sector), recursos profesionales, logros y panel de inicio. |
+| `auditor.html` | Consola del auditor: verificación de la cadena SHA-256, línea de tiempo, laboratorio de manipulación e informe. Requiere la cuenta de instructor. |
 | `estudio.js` | Repaso, palabras clave y lecturas de referencia por lección (Biblioteca de estudio). |
 | `pruebas/algo_test.mjs` | Pruebas unitarias en Node.js de los algoritmos principales. |
 | `pruebas/e2e_plataforma.py` | Pruebas de extremo a extremo con Playwright y Chrome. |
+| `pruebas/e2e_laboratorios.py` | Prueba laboratorios, recursos, logros y persistencia. |
 | `pruebas/e2e_demo_archivos.py` | Prueba la demostración con un archivo en las ocho lecciones. |
 | `pruebas/e2e_nuevas_funciones.py` | Pruebas de práctica libre, gráfico de progreso, biblioteca y evaluación de pares. |
 
@@ -35,6 +38,9 @@ Plataforma web de capacitación en criptografía aplicada, desarrollada para el 
 node pruebas/algo_test.mjs
 python3 pruebas/e2e_plataforma.py   # requiere Playwright y Google Chrome
 python3 pruebas/e2e_nuevas_funciones.py
+python3 pruebas/e2e_demo_archivos.py
+python3 pruebas/e2e_laboratorios.py
+# e2e_plataforma.py necesita CRYPTIX_INSTR_USER y CRYPTIX_INSTR_PASS
 ```
 
 ## Privacidad y seguridad

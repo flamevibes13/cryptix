@@ -6,7 +6,11 @@ import asyncio, os
 from playwright.async_api import async_playwright
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-URL = "file://" + os.path.join(RAIZ, "index.html")
+import threading, http.server, functools, socketserver
+_srv = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=RAIZ, **{}))
+_srv.RequestHandlerClass.log_message = lambda *a: None
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{_srv.server_address[1]}/index.html"
 
 async def responder_correcto(pg, n_preguntas=3):
     # la respuesta correcta se lee del estado de la evaluación (variable Q de la página)
@@ -38,22 +42,22 @@ async def main():
         print("1 OK: lección 1 aprobada con 3 de 3")
 
         # 2. el consentimiento aparece antes de usar el micrófono (lección 2)
-        await pg.click("text=Siguiente lección"); await pg.wait_for_timeout(300)
+        await pg.click("button:has-text(\"Siguiente lección\")"); await pg.wait_for_timeout(300)
         await pg.evaluate("() => localStorage.removeItem('cryptix_consent_bio')")
         await pg.click("#record"); await pg.wait_for_timeout(200)
         assert await pg.is_visible("#consentModal.open, #consentModal.open .panel") or await pg.evaluate("() => document.getElementById('consentModal').classList.contains('open')")
         await pg.click("#conDecline"); await pg.wait_for_timeout(150)
         print("2 OK: consentimiento requerido y rechazo respetado")
 
-        # 3. verificación del registro de auditoría
-        await pg.click("#switchBtn"); await pg.wait_for_timeout(200)
-        await pg.fill("#insUser", os.environ.get("CRYPTIX_INSTR_USER", "")); await pg.fill("#insPass", os.environ.get("CRYPTIX_INSTR_PASS", ""))
-        await pg.click("#goIns"); await pg.wait_for_timeout(600)
-        await pg.click("#verifyAudit"); await pg.wait_for_timeout(500)
-        assert "Integridad verificada" in await pg.inner_text("#feedback")
-        await pg.click("#instrModal [data-close='instrModal']"); await pg.wait_for_timeout(100)
-        await pg.click("#switchBtn"); await pg.wait_for_timeout(200)
-        await pg.fill("#estNombre", "Prueba Estudiante"); await pg.click("#goEst"); await pg.wait_for_timeout(200)
+        # 3. verificación del registro de auditoría en la consola del auditor
+        aud = pg
+        await aud.goto(URL.replace("index.html", "auditor.html"))
+        await aud.fill("#u", os.environ.get("CRYPTIX_INSTR_USER", "")); await aud.fill("#p", os.environ.get("CRYPTIX_INSTR_PASS", ""))
+        await aud.click("#go"); await aud.wait_for_timeout(1200)
+        assert "Cadena íntegra" in await aud.inner_text("#pillT"), await aud.inner_text("#pillT")
+        await aud.select_option("#tN", "0"); await aud.click("#tGo"); await aud.wait_for_timeout(600)
+        assert "Alteración detectada" in await aud.inner_text("#pillT")
+        await pg.goto(URL); await pg.wait_for_timeout(400)
         print("3 OK: cadena de auditoría íntegra")
 
         # 4. exportación del progreso
