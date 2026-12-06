@@ -261,5 +261,10 @@ box.innerHTML=`<section class="panel"><h3 class="panel-title">Logros e insignias
  const cb=$("certBtn");if(cb)cb.onclick=()=>openCert();
  const _rl=renderLevels;renderLevels=function(){_rl.apply(this,arguments);const r=RUTAS.find(x=>x.id===S.ruta);if(r)document.querySelectorAll("#levels .level").forEach((b,i)=>b.classList.toggle("route",r.lec.includes(i)))};
  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showView(t.dataset.view));
+ const syncRole=()=>document.body.classList.toggle("instr",sessionStorage.getItem("cryptix_instr_ok")==="1");
+ const _is=instrSubmit;instrSubmit=async function(){await _is.apply(this,arguments);syncRole()};
+ const _sp=switchProfile;switchProfile=function(){_sp.apply(this,arguments);syncRole()};
+ const gi=$("goIns");if(gi)gi.onclick=()=>instrSubmit();const sb=$("switchBtn");if(sb)sb.onclick=()=>switchProfile();const io=$("instrOut");if(io)io.onclick=()=>switchProfile();
+ syncRole();
  renderHero();renderLevels();checkBadges();
 })();
