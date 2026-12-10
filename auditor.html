@@ -90,14 +90,14 @@ td.h{font-family:var(--mono);color:var(--muted)}tr:hover td{background:#170e2e}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LV={ok:{n:"Éxito",c:"#2de2a0"},info:{n:"Información",c:"#5ab8ff"},warn:{n:"Advertencia",c:"#ffc857"},fail:{n:"Fallo",c:"#ff5d73"}};
-const USER="AUDITOR01",HASH="2715106e59515fe5cd74345fb00b52882052beb5e29a62d7d40b49a91490c316",SALT="cryptix-auditor-v1";
+const USER="Auditor01",HASH="d9ec75ceb8d4445459ee9ad25b63928b439fd64d87e567fc929e301fdf0f8bd6",SALT="cryptix-auditor-v1";
 let sources={local:{name:"Este navegador",log:JSON.parse(localStorage.getItem("cryptix_audit")||"[]")}},cur="local",view=[],tampered=null,broken=null,lvOn=new Set(Object.keys(LV));
 async function sha(t){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function pbk(p){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(SALT),iterations:120000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function chain(entries){let prev="GENESIS";for(const e of entries){const h=await sha(prev+"|"+e.n+"|"+e.level+"|"+e.text);if(h!==e.hash)return{ok:false,bad:e.n};prev=e.hash}return{ok:true}}
 function data(){return tampered||sources[cur].log}
 
-async function login(){const u=$("u").value.trim().toUpperCase(),p=$("p").value,m=$("gMsg");m.classList.remove("hide");if(u!==USER||(await pbk(p))!==HASH){m.className="out bad";m.textContent="Usuario o contraseña incorrectos.";return}sessionStorage.setItem("cryptix_auditor","1");open_()}
+async function login(){const u=$("u").value.trim(),p=$("p").value,m=$("gMsg");m.classList.remove("hide");if(u!==USER||(await pbk(p))!==HASH){m.className="out bad";m.textContent="Usuario o contraseña incorrectos. El usuario distingue mayúsculas y minúsculas.";return}sessionStorage.setItem("cryptix_auditor","1");open_()}
 function open_(){$("gate").classList.add("hide");$("app").classList.remove("hide");renderAll()}
 
 async function renderAll(){const L=data();const r=await chain(L);broken=r.ok?null:r.bad;
